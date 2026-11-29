@@ -155,14 +155,14 @@
           "custom_js": ""
         }
       },
-      "11975957138001710997": {
-        "type": "shopify://apps/smart-preorder/blocks/embed/01a15100-4973-793f-957d-cb4f1e8abdd8",
-        "disabled": false,
-        "settings": {}
-      },
       "1513253815146976218": {
         "type": "shopify://apps/omnisend-email-marketing-sms/blocks/app-embed/44704aa2-794f-4c5d-8c8e-039c841158e9",
         "disabled": false,
+        "settings": {}
+      },
+      "11975957138001710997": {
+        "type": "shopify://apps/smart-preorder/blocks/embed/01a15100-4973-793f-957d-cb4f1e8abdd8",
+        "disabled": true,
         "settings": {}
       }
     },
