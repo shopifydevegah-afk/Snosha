@@ -1,0 +1,166 @@
+{%- comment -%}
+  Snosha — slot for the existing Omnisend Back in Stock teaser (product page, under Buy buttons).
+  Omnisend injects its teaser (.omnisend-form-<form id>-rectangle-teaser, holding
+  #omnisend-form-<form id>-teaser-btn) inside its own fixed container on document.body.
+  assets/sn-omnisend-teaser-slot.js moves THAT ORIGINAL teaser wrapper (only the wrapper, never Omnisend's
+  container, popup or overlay) into this slot with appendChild, so Omnisend's own listeners stay on it.
+  Nothing is cloned and no Omnisend trigger is added. The wrapper goes back to its original place when the
+  slot is removed (section re-render), so Omnisend never loses it.
+  The slot shows only when it holds the teaser AND the selected variant is unavailable.
+  Styles: block stylesheet (layout) + assets/main.css (.sn-omni-slot look).
+{%- endcomment -%}
+
+{%- liquid
+  assign sn_form_id = block.settings.form_id | strip | handleize
+  assign sn_variant = closest.product.selected_or_first_available_variant
+  assign sn_available = false
+  if sn_variant.available
+    assign sn_available = true
+  endif
+-%}
+
+{%- if sn_form_id != blank -%}
+  <script src="{{ 'sn-omnisend-teaser-slot.js' | asset_url }}" type="module"></script>
+  <sn-omnisend-teaser-slot
+    class="sn-omni-slot"
+    data-form-id="{{ sn_form_id }}"
+    data-available="{{ sn_available }}"
+    hidden
+    style="--sn-omni-bg: {{ block.settings.background_color }}; --sn-omni-fg: {{ block.settings.text_color }};"
+    {{ block.shopify_attributes }}
+  ></sn-omnisend-teaser-slot>
+
+  {%- comment -%}
+    Omnisend styles its teaser (wrapper = rounded dark box with padding, button inside) with its own class / id
+    rules injected after the theme CSS. Inside the slot both are restyled as one plain theme button; the
+    doubled slot class + Omnisend's own class / id give these rules the higher specificity, without !important.
+    Wrapper = no box of its own (no background, padding, radius, fixed height); button = the visible button.
+  {%- endcomment -%}
+  {%- style -%}
+    .sn-omni-slot.sn-omni-slot .omnisend-form-{{ sn_form_id }}-rectangle-teaser.omnisend-form-{{ sn_form_id }}-rectangle-teaser {
+      position: static;
+      inset: auto;
+      transform: none;
+      display: block;
+      box-sizing: border-box;
+      inline-size: 100%;
+      max-inline-size: none;
+      block-size: auto;
+      min-block-size: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .sn-omni-slot.sn-omni-slot #omnisend-form-{{ sn_form_id }}-teaser-btn.omnisend-form-{{ sn_form_id }}-rectangle-teaser-btn {
+      position: static;
+      inset: auto;
+      transform: none;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      inline-size: 100%;
+      max-inline-size: none;
+      block-size: auto;
+      min-block-size: var(--sn-omni-height, 56px);
+      margin: 0;
+      padding-block: 12px;
+      padding-inline: 24px;
+      border: 0;
+      border-radius: var(--sn-omni-radius, var(--style-border-radius-buttons-primary, 12px));
+      background: var(--sn-omni-bg, #176bb0);
+      color: var(--sn-omni-fg, #fff);
+      font-family: var(--font-body--family);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: 0;
+      text-align: center;
+      text-transform: none;
+      writing-mode: horizontal-tb;
+      white-space: normal;
+      box-shadow: none;
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+
+    .sn-omni-slot.sn-omni-slot #omnisend-form-{{ sn_form_id }}-teaser-btn.omnisend-form-{{ sn_form_id }}-rectangle-teaser-btn:hover {
+      filter: brightness(0.94);
+    }
+
+    .sn-omni-slot.sn-omni-slot #omnisend-form-{{ sn_form_id }}-teaser-btn.omnisend-form-{{ sn_form_id }}-rectangle-teaser-btn:focus-visible {
+      outline: 2px solid var(--sn-omni-bg, #176bb0);
+      outline-offset: 3px;
+    }
+
+    @media screen and (max-width: 749px) {
+      .sn-omni-slot.sn-omni-slot #omnisend-form-{{ sn_form_id }}-teaser-btn.omnisend-form-{{ sn_form_id }}-rectangle-teaser-btn {
+        min-block-size: var(--sn-omni-height-mobile, 52px);
+        font-size: 16px;
+      }
+    }
+  {%- endstyle -%}
+{%- endif -%}
+
+{% stylesheet %}
+  /* Own row under the purchase controls, full width; nothing (no gap) while empty / hidden */
+  .sn-omni-slot {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .sn-omni-slot[hidden] {
+    display: none;
+  }
+
+  /* The moved Omnisend wrapper: in the flow instead of floating (Omnisend positions it absolutely) */
+  .sn-omni-slot > [class*='-rectangle-teaser'] {
+    position: static;
+    inset: auto;
+    transform: none;
+    inline-size: 100%;
+    max-inline-size: none;
+    margin: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Back in stock (Omnisend)",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Moves the existing Omnisend Back in Stock button here, under the buy buttons, when the selected variant is sold out. The button, its text and the form come from Omnisend."
+    },
+    {
+      "type": "text",
+      "id": "form_id",
+      "label": "Omnisend form ID",
+      "default": "6b08829ed4df3c5520de425b"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Button background",
+      "default": "#176BB0"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Button text",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Back in stock (Omnisend)"
+    }
+  ]
+}
+{% endschema %}

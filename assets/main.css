@@ -3513,3 +3513,12 @@ html:has(#header-component.sn-header-main) .search-modal {
     min-block-size: var(--sn-button-height-mobile, 58px);
   }
 }
+
+/* ==========================================================================
+   Omnisend Back in Stock teaser, moved under the buy buttons | owner: Main | 2026-11-29
+   blocks/sn-omnisend-teaser-slot.liquid + assets/sn-omnisend-teaser-slot.js (layout and button look there).
+   In the Snosha product hero the button takes the Add to cart corners (12px) and height (--sn-button-height).
+   ========================================================================== */
+.sn-product-hero .sn-omni-slot {
+  --sn-omni-radius: 12px;
+}
