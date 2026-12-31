@@ -1,0 +1,52 @@
+{%- comment -%}
+  Snosha — SNOSHA N2 scroll rotation (S10 Choose Your Care, Dev1). Opt-in: place it in the same Card as the N2
+  product card. Hide or delete the block, or untick "Enable motion", to return to the normal product photo.
+  The artwork was cut from one product photo, so the script runs only when this card shows that exact product and
+  image; otherwise nothing is downloaded and the normal photo stays. A new N2 photo needs new artwork and a new ID here.
+  The block shows nothing itself. assets/sn-n2-rotation.js reuses sn-motion-runtime.js (GSAP). Styles: assets/dev1.css.
+{%- endcomment -%}
+{%- if template.name == 'index' -%}
+  <sn-n2-rotation
+    hidden
+    data-section-id="{{ section.id }}"
+    data-enabled="{{ block.settings.enable_motion }}"
+    data-product-id="15479335420017"
+    data-media-id="62064631447665"
+    data-media-file="03a64635d7e30f9b63be44fce161e0e4baa12a4a_72f20012-cba2-4f6c-8d50-bed6c380d23a"
+    data-brush-url="{{ 'sn-n2-rotation.webp' | asset_url }}"
+    data-dock-url="{{ 'sn-n2-dock-back.webp' | asset_url }}"
+    data-extras-url="{{ 'sn-n2-accessories.webp' | asset_url }}"
+    data-clips-url="{{ 'sn-n2-dock-front.webp' | asset_url }}"
+    data-runtime-url="{{ 'sn-motion-runtime.js' | asset_url }}"
+    data-gsap-url="{{ 'gsap.min.js' | asset_url }}"
+    data-scroll-trigger-url="{{ 'ScrollTrigger.min.js' | asset_url }}"
+    {{ block.shopify_attributes }}
+  ></sn-n2-rotation>
+  {%- if block.settings.enable_motion -%}
+    <script src="{{ 'sn-n2-rotation.js' | asset_url }}" type="module"></script>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "N2 rotation",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Snosha. Lifts and turns the SNOSHA N2 toothbrush while scrolling. Place it in the N2 card on the home page. It works only with the current N2 main photo; with any other photo or product, the normal image stays. Visitors who prefer reduced motion see the normal image. After adding or showing this block, reload the editor to see the motion."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_motion",
+      "label": "Enable motion",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "N2 rotation"
+    }
+  ]
+}
+{% endschema %}

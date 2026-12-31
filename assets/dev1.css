@@ -4687,3 +4687,60 @@
     }
   }
 }
+
+/* ==========================================================================
+   S10 Choose Your Care — SNOSHA N2 rotation | owner: Dev1 | block sn-n2-rotation, assets/sn-n2-rotation.js
+   The script adds .sn-n2-stage inside the N2 card's own photo box once everything has loaded, and removes it again.
+   Without it (block absent, motion off, reduced motion, no JavaScript, other photo, failure) none of this applies.
+   The stage has the size of the artwork (768 x 511) and is scaled to the photo by the script. Physical positions:
+   the photo is the same in RTL and LTR. Layer boxes come from the asset manifest; keep those in step.
+   ========================================================================== */
+.sn-n2-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 768px;
+  height: 511px;
+  margin: -255.5px 0 0 -384px;
+  pointer-events: none;
+  direction: ltr;
+
+  .sn-n2-layer {
+    position: absolute;
+    background-repeat: no-repeat;
+  }
+
+  .sn-n2-layer--dock {
+    top: 240px;
+    left: 50px;
+    width: 132px;
+    height: 260px;
+  }
+
+  .sn-n2-layer--extras {
+    top: 45px;
+    left: 182px;
+    width: 586px;
+    height: 455px;
+  }
+
+  .sn-n2-layer--clips {
+    top: 287px;
+    left: 90px;
+    width: 85px;
+    height: 160px;
+  }
+
+  /* One 96 x 752 cell of the 12 x 3 sheet, centred on the stage origin; the script moves it and picks the cell */
+  .sn-n2-layer--brush {
+    top: -376px;
+    left: -48px;
+    width: 96px;
+    height: 752px;
+  }
+}
+
+/* The stage covers the photo completely: hide it (still announced) until the brush is back in its dock */
+.product-media[data-sn-n2-moving] > .product-media__image {
+  opacity: 0;
+}

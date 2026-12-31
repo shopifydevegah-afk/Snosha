@@ -855,6 +855,17 @@ Tongue cleaner specs (desktop Figma): «يزيل مصدر 90% من رائحة ا
 - **Static checks:** Theme Check 9 = baseline; `node --check` on the S10 script; S10 template valid; CSS braces balanced.
 - **NOT VERIFIED:** the rendered measurements above (no browser). Manual: 390 / 375 / 360 phone, centred card centre = screen centre on load and after every swipe, symmetric peeks, no strip / sideways scroll, heading and bar centred; desktop unchanged.
 
+**N2 scroll rotation — Experiment 02, Step 04 (2026-12-31, Dev1). IMPLEMENTED LOCALLY; browser QA PENDING USER REVIEW.**
+- **What:** opt-in block `sn-n2-rotation` beside the N2 product card in `care_card_2`. The brush lifts out of its dock, enlarges, turns once (36-frame sprite sheet, 10° steps) and returns while the page scrolls. No pin, snap, canvas or WebGL. At 0% and 100% only the native photo shows.
+- **Lock:** product `15479335420017`, image `62064631447665` and its file name, read from the card before anything downloads. Any other image (the second product image is the pink N2) or product = native card. A new N2 photo needs new layers and new IDs in the block file.
+- **Artwork:** approximate 3D render, not a verified product model (back, underside and depth are assumed). Dock area behind the brush is repainted. Source, scripts, manifest and the earlier Figma-based layers: `D:/Shopify/Snosha/experiment-02-n2-model` (outside the repo).
+- **GSAP:** reuses `sn-motion-runtime.js` and the 3.15.1 files of the F1 Banner. Files load about one screen before the section; reduced motion or motion off = nothing loads.
+- **Clearance:** lift and close-up size adapt to the photo box; computed minimum 8.1px (phones) to 8.7px. The lift is therefore small on phones (about 2.4px); the tilt carries the exit.
+- **Size:** sheet 105,448 B, layers 29,914 B, script 3.84 KB gzip (2.96 KB without comments; target 3 KB), CSS about 0.5 KB gzip. Decoded images 11.7 MB (calculated).
+- **Checks:** 57 / 57 simulated checks, Theme Check 15 = same as before, `index.json` differs only by the new block.
+- **Step 05.1 timing (2026-12-31), after the user found the turn too fast in the browser:** scroll range now runs from the image centre at the bottom of the screen to about 30% of the image under the sticky header (was 90% of the height to a fully visible image). Calculated at 1440 x 800: 512 to 672px total, 389 to 524px for the turn. The turn runs at constant speed (the eased version gave the back view about half as much scroll per frame), the close-up is held for longer, `scrub` is 0.8 on desktop and 0.6 below 990px (was 0.5). Without pinning the range cannot get much longer: it already uses almost all the time the image is on screen. Only `sn-n2-rotation.js` changed (3.89 KB gzip); 61 / 61 simulated checks, Theme Check still 15. **PENDING USER VISUAL TEST.**
+- **NOT VERIFIED:** everything visual, smoothness, phones, Theme Editor, Lighthouse.
+
 ### S12 Blog — IMPLEMENTED 2026-11-12 (Dev1); visual QA pending
 
 **Figma (inspected 2026-11-12 with `get_design_context` on `190:4018` and `190:4349`).** The layer is named "13 Blog"; the registry ID stays S12.
@@ -2683,6 +2694,8 @@ One QA row per S-ID, plus unique product workstream IDs (Main M01–M03, Dev1 P0
 | 2026-12-31 | S06 motion: pre-GSAP Lighthouse baseline recorded (mobile, English homepage, Performance 48, LCP 4.1 s, TBT 3950 ms, CLS 0). Step 07 compares motion on vs off by five-run medians. Desktop product width stays 77% | User decision; existing performance issues are out of scope for the animation work | Documentation only (S06 entry) | Step 06 approval; Step 07 comparison |
 | 2026-12-31 | S06 F1 Banner scroll motion implemented by Dev1 (Step 06): GSAP + ScrollTrigger 3.15.1 as local assets, loaded on demand by the opt-in `sn-f1-motion` block | User approval of the Step 05.1 plan | 3 new Snosha files, 2 GSAP files, `dev1.css` (append), `index.json` (one block) | Step 07: visual QA and motion on / off comparison |
 | 2026-12-31 | S06 motion strengthened (Step 07.2): Dynamic Product Reveal with temporary tinted water, separate phone / tablet timelines, start tied to stage visibility | User found the first version too subtle and approved Option A + tint | `sn-f1-motion.js`, `sn-motion-runtime.js` (comments), `dev1.css` motion block | User visual testing; nozzle check at 77% |
+| 2026-12-31 | S10: SNOSHA N2 scroll rotation (Experiment 02, Step 04) added by Dev1 as the opt-in `sn-n2-rotation` block, locked to one product image | User approval; layers re-cut from the live transparent image | New block, script, 4 images; `dev1.css` (append), `index.json` (one block) | Browser QA by the user (Step 05) |
+| 2026-12-31 | S10: N2 rotation slowed down (Experiment 02, Step 05.1): longer scroll range, constant turn speed, longer close-up, softer scrub | User browser feedback: the turn was too fast | `sn-n2-rotation.js` | User visual test |
 
 ## Merge reconciliation note — 2026-11-12 (documentation only)
 
