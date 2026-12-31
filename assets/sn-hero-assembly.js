@@ -87,14 +87,14 @@ class SnHeroAssembly extends HTMLElement {
     if (REDUCED_MOTION.matches) return;
     DESKTOP.addEventListener('change', restart, { signal });
     const prepare = () => this.#prepare(signal);
-    this.#opening = !played && this.closest('slideshow-slide').ariaHidden === 'false';
+    this.#opening = 'snWait' in this.#stage.dataset;
     if (this.#opening) prepare();
     else slideshow.addEventListener(SlideshowSelectEvent.eventName, prepare, { signal, once: true });
   }
 
   async #prepare(signal) {
     try {
-      if (document.readyState !== 'complete') {
+      if (!this.#opening && document.readyState !== 'complete') {
         await new Promise((resolve) => window.addEventListener('load', resolve, { signal }));
       }
       const { runtimeUrl, gsapUrl, scrollTriggerUrl, [this.#mode]: list } = this.dataset;
@@ -183,6 +183,10 @@ class SnHeroAssembly extends HTMLElement {
   }
 
   #seen(across, down) {
+    const opening = this.#opening && getComputedStyle(this.parentElement).opacity === '0';
+    this.#opening = false;
+    if (opening) this.#arm();
+    delete this.#stage.dataset.snWait;
     const timeline = this.#timeline;
     this.#active = across >= 0.5 && down > 0;
     if (!across || !down) {
@@ -193,29 +197,19 @@ class SnHeroAssembly extends HTMLElement {
     } else if (timeline?.time() || down >= 0.5) {
       if (timeline) played = true;
       timeline?.play();
-      if (this.#opening) this.#open();
+      if (opening) this.closest('slideshow-component').resume?.();
     } else if (timeline) {
       this.#rest();
     }
-    this.#opening = false;
-  }
-
-  async #open() {
-    const { signal } = this.#life;
-    await this.#stage.animate({ opacity: 0 }, 250).finished;
-    if (signal.aborted || !this.#active || this.#timeline) return;
-    this.#arm();
-    this.#timeline?.play();
-    played = true;
-    this.closest('slideshow-component').resume();
   }
 
   #arm() {
-    if (played || !this.#approved || !this.#photo.naturalWidth) return;
+    if (played || !this.#approved) return;
     this.#place();
     const { rings } = this.#pieces;
+    const end = () => this.#rest();
     const onUpdate = () => this.#rings(rings.scale, rings.opacity, 0);
-    const timeline = this.#gsap.timeline({ paused: true, onUpdate, onComplete: () => this.#rest() });
+    const timeline = this.#gsap.timeline({ paused: true, onUpdate, onComplete: () => this.#photo.decode().then(end, end) });
     for (const [name, start, duration, ease, from, fade, stagger = 0] of MODES[this.#mode].steps) {
       const target = this.#pieces[name];
       const to = { duration, ease, stagger };
@@ -299,6 +293,7 @@ class SnHeroAssembly extends HTMLElement {
 
   #stop() {
     this.#life?.abort();
+    delete this.#stage?.dataset.snWait;
     this.#rest();
     this.#scene?.remove();
     this.#life = this.#stage = this.#photo = this.#scene = this.#active = null;

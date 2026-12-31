@@ -8,11 +8,14 @@
 
   Notes for assets/sn-hero-assembly.js (kept here so visitors don't download them):
   - The photo is the hero. Layers replace it only during the entrance and mouse movement, then it shows again.
-  - Downloads never run during the page load. They start right after it when this is the first slide, otherwise with
-    the first slide change.
-  - #open (first slide only): the visible photo fades out, then the products assemble. The native resume() restarts the
-    autoplay interval there, so the slide does not change halfway.
-  - The products are taken apart (#arm) only while the stage is off screen or faded out, so visible products never jump apart.
+  - First slide: the entrance must open the page. The small inline script below runs before the first paint: it hides the
+    product stage ([data-sn-wait], dev1.css) and preloads the files, so the finished photo never shows first. If the
+    layers are not ready within 2.7s the CSS fades the photo in by itself and the entrance waits for the next visit to
+    the slide. Without JavaScript, or with reduced motion, nothing is hidden.
+    The native resume() restarts the autoplay interval at the start, so the slide does not change halfway.
+  - Any other position: downloads start with the first slide change after the page has loaded.
+  - The entrance ends when the photo is decoded, so a slow photo never leaves an empty stage.
+  - The products are taken apart (#arm) only while the stage is off screen or still hidden, so visible products never jump apart.
     #seen gets the visible share of the stage's width (is this the current slide?) and height (page scroll):
     half gone = pause; off screen = end; only a strip visible = complete hero, the entrance waits for the next time.
   - "played" is module state: when the slideshow loops it moves slides in the DOM, which reconnects this element.
@@ -58,7 +61,30 @@
     {{ block.shopify_attributes }}
   ></sn-hero-assembly>
   {%- if block.settings.enable_motion -%}
-    <script src="{{ 'sn-hero-assembly.js' | asset_url }}" type="module" fetchpriority="low"></script>
+    <script>
+      (() => {
+        const host = document.currentScript.previousElementSibling;
+        const stage = host.closest('.sn-home-hero-stage');
+        const { photoFile, desktop, mobile, runtimeUrl, gsapUrl, scrollTriggerUrl } = host.dataset;
+        if (
+          host.closest('slideshow-slide')?.getAttribute('aria-hidden') !== 'false' ||
+          !stage?.querySelector('.image-block__image')?.src.includes(`/${photoFile}`) ||
+          matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          !CSS.supports('scale: 1')
+        )
+          return;
+        stage.dataset.snWait = '';
+        setTimeout(() => delete stage.dataset.snWait, 3000);
+        const preload = (href, rel, as) =>
+          document.head.append(Object.assign(document.createElement('link'), { rel, as, fetchPriority: 'high', href }));
+        preload(runtimeUrl, 'modulepreload', 'script');
+        [gsapUrl, scrollTriggerUrl].forEach((url) => preload(url, 'preload', 'script'));
+        (matchMedia('(min-width: 990px)').matches ? desktop : mobile)
+          .split(',')
+          .forEach((layer) => preload(layer.split('|').pop(), 'preload', 'image'));
+      })();
+    </script>
+    <script src="{{ 'sn-hero-assembly.js' | asset_url }}" type="module" async></script>
   {%- endif -%}
 {%- endif -%}
 
