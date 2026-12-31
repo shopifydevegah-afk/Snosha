@@ -1,0 +1,45 @@
+{%- comment -%}
+  Snosha — F1 Banner scroll motion (S06, Dev1). Opt-in: place it in the homepage F1 Banner (hero, custom class
+  sn-home-f1-banner). Hide or delete the block, or untick "Enable motion", to return to the static banner.
+  Homepage only: it renders nothing on other templates, so the couple care kit banner (same classes) is unaffected.
+  The block shows nothing itself. assets/sn-f1-motion.js loads sn-motion-runtime.js, gsap.min.js and
+  ScrollTrigger.min.js on demand, when the banner is about one screen away. Layer styles: assets/dev1.css.
+{%- endcomment -%}
+{%- if template.name == 'index' -%}
+  <sn-f1-motion
+    hidden
+    data-section-id="{{ section.id }}"
+    data-enabled="{{ block.settings.enable_motion }}"
+    data-runtime-url="{{ 'sn-motion-runtime.js' | asset_url }}"
+    data-gsap-url="{{ 'gsap.min.js' | asset_url }}"
+    data-scroll-trigger-url="{{ 'ScrollTrigger.min.js' | asset_url }}"
+    {{ block.shopify_attributes }}
+  ></sn-f1-motion>
+  {%- if block.settings.enable_motion -%}
+    <script src="{{ 'sn-f1-motion.js' | asset_url }}" type="module"></script>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "F1 Banner motion",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Snosha. Moves the product and decorations of the homepage F1 Banner gently while scrolling. Visitors who prefer reduced motion see the static banner. After adding or showing this block, reload the editor to see the motion."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_motion",
+      "label": "Enable motion",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "F1 Banner motion"
+    }
+  ]
+}
+{% endschema %}

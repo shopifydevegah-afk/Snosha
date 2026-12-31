@@ -4591,3 +4591,99 @@
     }
   }
 }
+
+/* ==========================================================================
+   S06 F1 Banner — scroll motion layers | owner: Dev1 | block sn-f1-motion, assets/sn-f1-motion.js
+   Everything depends on [data-sn-motion='ready'], which only that block's script sets, once GSAP has loaded.
+   Without it (block absent, motion off, reduced motion, no JavaScript, load failure) none of this applies.
+   Layers reuse the static artwork above. The glow and wave boxes repeat its sizes: keep those in step.
+   ========================================================================== */
+.sn-home-f1-banner[data-sn-motion='ready'] {
+  .sn-f1-motion-layer {
+    position: absolute;
+    inset: 0;
+    /* `.section > *` places children on a grid column, which would change the box `inset` refers to */
+    grid-area: auto;
+    pointer-events: none;
+  }
+
+  /* Glow + waves move from the pseudo-element to real layers, in the same place in the stack */
+  > .hero__container::after {
+    content: none;
+  }
+
+  .sn-f1-motion-layer--backdrop {
+    z-index: 0;
+    background: var(--sn-f1-glow, none) calc(50% - 60px) -290px / 620px 580px no-repeat;
+
+    @media screen and (max-width: 989px) {
+      background-position: calc(100% + 220px) -240px;
+      background-size: 560px 520px;
+    }
+  }
+
+  .sn-f1-motion-layer--wave-back {
+    inset: auto 0 -40px;
+    block-size: 170px;
+    background: var(--sn-f1-wave-back, none) 0 0 / 100% 100% no-repeat;
+
+    @media screen and (max-width: 989px) {
+      inset: auto 0 0;
+      block-size: 45px;
+    }
+  }
+
+  .sn-f1-motion-layer--wave-front {
+    inset: auto 0 -90px;
+    block-size: 407px;
+    background: var(--sn-f1-wave-front, none) 0 0 / 100% 100% no-repeat;
+
+    /* Figma mobile has no front wave */
+    @media screen and (max-width: 989px) {
+      display: none;
+    }
+  }
+
+  /* The parents stop painting through a zero size, not `background: none`: the layers inherit their images.
+     The arc's opacity and fade mask stay on the parent, so the fade does not rotate. */
+  .sn-home-f1-arc,
+  .sn-home-f1-sparkles {
+    background-size: 0 0;
+  }
+
+  .sn-f1-motion-layer--arc {
+    background-image: inherit;
+    background-position: center;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+  /* One element per sparkle / bubble: the script sets its place and size and shows its own image of the list */
+  .sn-f1-motion-layer--item {
+    background-image: inherit;
+    background-position: 0 0;
+    background-repeat: no-repeat;
+  }
+
+  /* Temporary brand-blue water behind the product: the back wave's shape, faded out by the script at 100%.
+     Wider than the banner, so its sideways drift never shows an edge. */
+  .sn-f1-motion-layer--tint {
+    inset: auto -6% -80px;
+    block-size: 300px;
+    opacity: 0;
+    background: linear-gradient(to bottom, #63cdff, rgb(99 205 255 / 0.5));
+    mask: var(--sn-f1-wave-back, none) 0 0 / 100% 100% no-repeat;
+
+    /* The stage is on top here: water over its lower part, fading out before the copy */
+    @media screen and (max-width: 989px) {
+      inset: 250px -6% auto;
+      block-size: 260px;
+      background: linear-gradient(to bottom, #63cdff, rgb(99 205 255 / 0) 90%);
+    }
+
+    @media screen and (max-width: 749px) {
+      inset-block-start: 44vw;
+      block-size: 48vw;
+    }
+  }
+}

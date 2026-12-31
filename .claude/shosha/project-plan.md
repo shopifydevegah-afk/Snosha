@@ -644,6 +644,50 @@ Not changed: `sections/section.liquid`, `snippets/section.liquid`, `snippets/gro
 - **Static checks:** Theme Check 9 = baseline; 27 S06 blocks, 0 invalid settings; CSS braces balanced.
 - **PENDING USER REVIEW:** product size and position vs Figma at 1480 and 390; tune Width / Mobile width if the uploaded file's padding differs from the Figma layer export.
 
+#### S06 motion proof of concept — performance baseline (2026-12-31)
+
+**Status:** Steps 04–05.1 complete; Step 06 implemented 2026-12-31 after explicit user approval (see "S06 motion — implementation" below). Step 07 (visual and performance testing) started; motion strengthened in Step 07.2, visual QA pending.
+
+Measured by the user before any GSAP work. Tool: Chrome DevTools Lighthouse, Mobile, English homepage. Initial measurement from one mobile run, not a median.
+
+| Metric | Result |
+|---|---|
+| Performance | 48 |
+| Accessibility | 86 |
+| Best Practices | 77 |
+| SEO | 92 |
+| FCP | 2.1 s |
+| LCP | 4.1 s |
+| TBT | 3950 ms |
+| CLS | 0 |
+| Speed Index | 7.4 s |
+
+- **Step 07 comparison (user decision):** motion enabled vs disabled under identical conditions, median of five runs each. Note: the table above is therefore a reference point; the budget is judged on the motion-off median. Report a metric as inconclusive when run-to-run variation exceeds its budget.
+- **Budget (unchanged), motion on vs off:** Lighthouse Performance ≤ 2 points lower; LCP ≤ +100 ms; TBT ≤ +50 ms; CLS ≤ +0.01; no new main-thread task over 50 ms; GSAP + ScrollTrigger 46.4 KB gzip; own JS ≤ 6 KB gzip; 0 GSAP requests on pages without the motion block.
+- **Out of scope (user decision):** existing site performance issues are not fixed during the animation work.
+- **Product image (user decision):** desktop width stays 77% until visual testing confirms a change is needed.
+
+#### S06 motion — implementation (Step 06, 2026-12-31, Dev1) — IMPLEMENTED, visual QA PENDING USER REVIEW
+
+- **What:** opt-in block `sn-f1-motion` in `sn_home_f1` (`f1_motion`, last block). One GSAP timeline, one ScrollTrigger (`<section id>-f1-motion`), scrub 0.5. No pin, no snap. Scroll range and values: see Step 07.2 below (Step 06 used 90% → 12%).
+- **Files:** new `blocks/sn-f1-motion.liquid`, `assets/sn-f1-motion.js`, `assets/sn-motion-runtime.js`, `assets/gsap.min.js`, `assets/ScrollTrigger.min.js` (npm `gsap@3.15.1`, integrity checked, licence headers kept); appended `assets/dev1.css`; `templates/index.json` (one block). `hero.liquid`, `theme.liquid`, `scripts.liquid`, `theme-editor.liquid` untouched.
+- **Isolation:** the block renders only on `template.name == 'index'`; motion CSS needs `[data-sn-motion='ready']`, set only by its script. `sn_bundle_gift` (couple care kit) shares the classes but not the block.
+- **Layers:** created by the script when GSAP is ready, rebuilt per breakpoint, removed on stop. Glow + waves move from `.hero__container::after` to layers. Since Step 07.2 each sparkle and bubble is its own small element, placed from the computed static CSS (nothing to keep in step). **Only the glow and wave box sizes are repeated in the motion CSS: update both if they change.**
+- **Static banner stays when:** block hidden / motion off, reduced motion (no GSAP download), no JavaScript, load failure, 10s timeout, or a different GSAP version on the page. GSAP arriving while the banner is visible waits until it leaves the screen.
+- **Upgrading GSAP:** replace both files together and update `EXPECTED_VERSION` in `sn-motion-runtime.js`.
+- **Known limits:** after adding / showing the block, reload the Theme Editor; after an editor change the banner stays static until scrolled out of view. The CTA link is still empty (product not created yet); image width stays 77%.
+
+#### S06 motion — Dynamic Product Reveal (Step 07.2, 2026-12-31, Dev1) — IMPLEMENTED, visual QA PENDING USER REVIEW
+
+- **Why:** user preview showed the Step 06 motion was too subtle. Cause: 61% (900px screen) to 81% (720px) of the timeline was spent before the whole stage was visible, and the wave artwork is almost white on white.
+- **Approved:** Option A (Dynamic Product Reveal) + temporary tinted water.
+- **Scroll range:** start when the banner top is at 75% of the screen (78% below 990px) **or when half the stage is visible, whichever is later**; end 12% or header + 16px. The second condition is needed for short laptops (model: 92% or more of the product reveal is left when 70% of the product is visible, 620–1080px high; with 75% alone it is 55–63% at 620–650px).
+- **Desktop:** product 80px / 10° / 0.86 (0–85%); arc −60°; front wave 55px; back wave 40px; tint 90px + 4% drift, opacity 0.45 → 0; bubbles 30–80px by size, scale 0.6, staggered; sparkles pop in from 40%, staggered; watermark 30px.
+- **Phone (own timeline):** product 28px / 8° / 0.86, settled at 75%; arc −45° (settled at 85%); back wave 30px; tint over the lower stage; bubbles 18–30px; both sparkles together at 50–80%; watermark 16px. **Tablet:** phone sequence, vertical travel × 1.4.
+- **Tint:** `#63cdff`, back-wave shape as mask, opacity 0 at 100% (final design unchanged). Exists only while the "Decoration: waves" block is visible.
+- **Files:** `assets/sn-f1-motion.js`, `assets/sn-motion-runtime.js` (comments only), `assets/dev1.css` (motion block only). Own JS 5,811 B gzip of the 6,144 B budget.
+- **Open:** desktop image stays 77%; if the upload is the padded Figma export, about 13px of the nozzle is cut in the final position (72% would clear it). Change only after visual confirmation and user approval.
+
 ### S10 Choose Your Care — IMPLEMENTED 2026-11-11 (Dev1); visual QA pending
 
 **Figma (inspected 2026-11-11 with `get_metadata` + `get_design_context`; both nodes accessible).** The layer is named "08 Choose Your Care"; the registry ID stays S10.
@@ -2636,6 +2680,9 @@ One QA row per S-ID, plus unique product workstream IDs (Main M01–M03, Dev1 P0
 | 2026-11-19 | C01 collection page, C02 cart drawer, C03 search restyled to the user's screenshots (live snosha.com); approved: cart settings in `settings_schema.json`, opt-in Load more | User request | `main-collection` (14→18), new `sn-load-more.js`, 2 cart snippets, 6 theme settings, collection templates, `main.css` | User QA; merchant turns on the cart settings |
 | 2026-11-23 | Add-to-cart icon, "عرض المنتج" and "عرض الكل" arrows moved to the visual left in all templates; collection toolbar matched to the user's screenshot (show / hide filters, count, grid / list, sort) | User request | `filters` (16→21), new `sn-filter-toolbar.js` + `sn-grid-view-controls`, `featured-blog-posts`, all card templates, `main.css` | User QA |
 | 2026-11-23 | Home page excluded from the left-side icons; card stars rebuilt as inline SVG; collection filter icon, count, dropdowns (including a price slider) and phone padding matched to the user's screenshots | User request | `review`, `filters` (21→25), `list-filter`, `price-filter`, new `sn-price-range.js`, `icon-filter-sliders.svg`, collection templates, `main.css` | User QA |
+| 2026-12-31 | S06 motion: pre-GSAP Lighthouse baseline recorded (mobile, English homepage, Performance 48, LCP 4.1 s, TBT 3950 ms, CLS 0). Step 07 compares motion on vs off by five-run medians. Desktop product width stays 77% | User decision; existing performance issues are out of scope for the animation work | Documentation only (S06 entry) | Step 06 approval; Step 07 comparison |
+| 2026-12-31 | S06 F1 Banner scroll motion implemented by Dev1 (Step 06): GSAP + ScrollTrigger 3.15.1 as local assets, loaded on demand by the opt-in `sn-f1-motion` block | User approval of the Step 05.1 plan | 3 new Snosha files, 2 GSAP files, `dev1.css` (append), `index.json` (one block) | Step 07: visual QA and motion on / off comparison |
+| 2026-12-31 | S06 motion strengthened (Step 07.2): Dynamic Product Reveal with temporary tinted water, separate phone / tablet timelines, start tied to stage visibility | User found the first version too subtle and approved Option A + tint | `sn-f1-motion.js`, `sn-motion-runtime.js` (comments), `dev1.css` motion block | User visual testing; nozzle check at 77% |
 
 ## Merge reconciliation note — 2026-11-12 (documentation only)
 
