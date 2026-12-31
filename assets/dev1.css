@@ -4795,8 +4795,6 @@
 
   /* The three rings */
   &::after {
-    scale: var(--sn-ring-scale, 1);
-    opacity: var(--sn-ring-opacity, 1);
     translate: calc(var(--sn-ring-x, 0) * 1px) 0;
   }
 }

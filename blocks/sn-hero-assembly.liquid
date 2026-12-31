@@ -24,7 +24,9 @@
   - #prepare: one missing, swapped or misshapen layer and nothing is built: the photo stays.
   - #place assumes object-fit: contain limited by the width, as in dev1.css (.sn-home-hero-stage .image-block__image).
   - tilt(): x and y are the mouse position, -1 to 1; at most 3 and 5.2 degrees. y lifts the scene so no edge goes lower than in the photo (Trust card below).
-  - #arm ends with progress(1) then progress(0): that applies every start value at once.
+  - #arm: the entrance uses the browser's own animations (element.animate), not GSAP. They run on the compositor, so
+    a busy page load does not make them stutter. EASES are GSAP's formulas, so the movement is the approved one.
+    GSAP is only for the mouse: loaded after the page, on computers with a mouse. If it fails, only that is missing.
   - #lean(0, 0) = back to neutral, then the photo. pointerdown does it too: a slideshow drag may start.
 {%- endcomment -%}
 {%- if template.name == 'index' -%}
@@ -65,7 +67,7 @@
       (() => {
         const host = document.currentScript.previousElementSibling;
         const stage = host.closest('.sn-home-hero-stage');
-        const { photoFile, desktop, mobile, runtimeUrl, gsapUrl, scrollTriggerUrl } = host.dataset;
+        const { photoFile, desktop, mobile } = host.dataset;
         if (
           host.closest('slideshow-slide')?.getAttribute('aria-hidden') !== 'false' ||
           !stage?.querySelector('.image-block__image')?.src.includes(`/${photoFile}`) ||
@@ -75,13 +77,10 @@
           return;
         stage.dataset.snWait = '';
         setTimeout(() => delete stage.dataset.snWait, 3000);
-        const preload = (href, rel, as) =>
-          document.head.append(Object.assign(document.createElement('link'), { rel, as, fetchPriority: 'high', href }));
-        preload(runtimeUrl, 'modulepreload', 'script');
-        [gsapUrl, scrollTriggerUrl].forEach((url) => preload(url, 'preload', 'script'));
-        (matchMedia('(min-width: 990px)').matches ? desktop : mobile)
-          .split(',')
-          .forEach((layer) => preload(layer.split('|').pop(), 'preload', 'image'));
+        (matchMedia('(min-width: 990px)').matches ? desktop : mobile).split(',').forEach((layer) => {
+          const link = { rel: 'preload', as: 'image', fetchPriority: 'high', href: layer.split('|').pop() };
+          document.head.append(Object.assign(document.createElement('link'), link));
+        });
       })();
     </script>
     <script src="{{ 'sn-hero-assembly.js' | asset_url }}" type="module" async></script>
