@@ -1,0 +1,46 @@
+{%- comment -%}
+  Snosha — Why SNOSHA scroll motion, "Sonic Sweep" (S13, Dev1). Opt-in: place it in the homepage Why SNOSHA section
+  (custom class sn-home-why). Hide or delete the block, or untick "Enable motion", to return to the static section.
+  Homepage only. The block shows nothing itself. assets/sn-sonic-sweep.js loads sn-motion-runtime.js, gsap.min.js,
+  ScrollTrigger.min.js and one brush image on demand, before the section is reached. Layer styles: assets/dev1.css.
+{%- endcomment -%}
+{%- if template.name == 'index' -%}
+  <sn-sonic-sweep
+    hidden
+    data-section-id="{{ section.id }}"
+    data-enabled="{{ block.settings.enable_motion }}"
+    data-runtime-url="{{ 'sn-motion-runtime.js' | asset_url }}"
+    data-gsap-url="{{ 'gsap.min.js' | asset_url }}"
+    data-scroll-trigger-url="{{ 'ScrollTrigger.min.js' | asset_url }}"
+    data-brush-desktop="{{ 'sn-sonic-brush-desktop.webp' | asset_url }}"
+    data-brush-mobile="{{ 'sn-sonic-brush-mobile.webp' | asset_url }}"
+    {{ block.shopify_attributes }}
+  ></sn-sonic-sweep>
+  {%- if block.settings.enable_motion -%}
+    <script src="{{ 'sn-sonic-sweep.js' | asset_url }}" type="module"></script>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Why SNOSHA motion",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Snosha. While scrolling, the brush crosses the Why SNOSHA icons and draws them. Works in the homepage Why SNOSHA section with SVG icons; with other icon files the normal section stays. Visitors who prefer reduced motion see the normal section. After adding or showing this block, reload the editor to see the motion."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_motion",
+      "label": "Enable motion",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Why SNOSHA motion"
+    }
+  ]
+}
+{% endschema %}

@@ -4813,3 +4813,92 @@
     opacity: 0;
   }
 }
+
+/* ==========================================================================
+   S13 Why SNOSHA — Sonic Sweep (block sn-sonic-sweep, Experiment 04) | owner: Dev1
+   The script sets [data-sn-sonic] on the section once everything has loaded; without it (block absent, motion off,
+   reduced motion, no JavaScript, failure) none of this applies. Order: scene 0, tiles 1, scene on phones 2, texts 3.
+   The scene's place and size come from the script: it covers the section without taking space.
+   ========================================================================== */
+.sn-home-why[data-sn-sonic] {
+  .group-block:has(> .group-block-content > .image-block--sn-fixed) {
+    z-index: 1;
+  }
+
+  .text-block {
+    position: relative;
+    z-index: 3;
+  }
+
+  .image-block--sn-fixed {
+    position: relative;
+  }
+}
+
+.sn-sonic-scene {
+  position: absolute;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+  direction: ltr;
+
+  > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+  }
+
+  &.is-live > * {
+    will-change: transform, opacity;
+  }
+}
+
+.sn-sonic-scene--front {
+  z-index: 2;
+}
+
+.sn-sonic-word {
+  color: #d9f0fb;
+  font-family: var(--font-heading--family);
+  font-size: min(21vw, 310px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.sn-sonic-brush {
+  width: auto;
+}
+
+/* Half a hoop; the script turns, flattens and grows it around the middle of its flat side */
+.sn-sonic-ring {
+  width: 480px;
+  height: 240px;
+  margin: -240px 0 0 -240px;
+  border: 4px solid #63cdff;
+  border-bottom: 0;
+  border-radius: 240px 240px 0 0;
+  transform-origin: 50% 100%;
+}
+
+.sn-sonic-ring--near {
+  margin-top: 0;
+  border: 4px solid #1f86cc;
+  border-top: 0;
+  border-radius: 0 0 240px 240px;
+  transform-origin: 50% 0;
+}
+
+/* The icon's own SVG, exactly over its image */
+.sn-sonic-icon {
+  position: absolute;
+  inset: 0;
+}
+
+.sn-sonic-icon > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}

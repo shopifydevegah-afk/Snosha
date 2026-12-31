@@ -1358,6 +1358,21 @@ Category **B**: native section + on-demand `custom_class` setting. No Liquid/JS 
   - **Visual order only:** Tab and screen readers follow the block order; Liquid can't reorder `content_for 'blocks'` output, and JS was not wanted.
   - **Template:** تفاصيل 1 · روتين 2 · تقنية 3 · مصممة 4 → RTL grid: row 1 تفاصيل (right) · روتين; row 2 تقنية · مصممة = Figma 190:4361. Desktop unchanged: تقنية · مصممة · تفاصيل · روتين.
   - **Checks:** Theme Check 9 = baseline. Visual QA PENDING USER REVIEW.
+#### S13 motion — Sonic Sweep (Experiment 04, Step 03, 2026-12-31, Dev1) — IMPLEMENTED, visual QA PENDING USER REVIEW
+
+- **Approved concept:** Variant A of the offline prototype (`D:\Shopify\Snosha\experiment-04-sonic-waves\`). While scrolling, the navy N2 crosses the icon row head first, waves open around it, each icon is drawn in turn, a large pale "SNOSHA" moves behind (was "SONIC" in the prototype; changed at the user's request, 2026-12-31, and set smaller, 21vw up to 310px, so the longer word fits), then only the original section is left. Phones: the brush comes back along the second row. The waves are an abstract image of sonic technology, not a claim. Variant B is not in the theme.
+- **Files:** new `blocks/sn-sonic-sweep.liquid`, `assets/sn-sonic-sweep.js`, `assets/sn-sonic-brush-desktop.webp`, `assets/sn-sonic-brush-mobile.webp`; appended `assets/dev1.css`; `templates/index.json` (one block, `why_motion`, last in `why_sn_home`). No native file, no `dev2.css`, no other experiment changed.
+- **Techniques:** one GSAP timeline + one ScrollTrigger (`<section id>-sonic-sweep`), scrub 0.6, no pin, no snap; transform and opacity; `stroke-dashoffset` for lines, opacity / scale for filled icon shapes. Shares `sn-motion-runtime.js` with S06 and S10.
+- **Placement:** Horizon's `.custom-section-content` is its own layer (z-index 1) and narrower than the section, so the scene is added inside `.section-content-wrapper` and sized by the script to cover the section. Order: scene 0, tiles 1, scene on phones 2, texts 3 (only with `[data-sn-sonic]`).
+- **Icons:** the script fetches the section's own SVG files to draw them; new SVG icons work without code changes. Any icon that is not an SVG with paths = static section. The original `<img>` is back at the end of each reveal.
+- **Scroll range:** from the first icon row fully on screen to the section top at header − 30px; short screens get up to 400px as long as the icons stay below the header.
+- **Sizes and budgets:** JS 4,961 B gzip (budget 5,120); CSS 900 B gzip (2,048); image 15,784 B desktop / 9,718 B phone (60 / 35 KB). Site budget as S06: Performance ≤ 2 points lower, LCP ≤ +100 ms, TBT ≤ +50 ms, CLS ≤ +0.01.
+- **Brush image:** cut from the N2 studio photo (Figma), colours unchanged; small parts of the outline (tip, right edge of the neck base) rebuilt where white meets the pale backdrop.
+- **Static section stays when:** block hidden / motion off, reduced motion (no download), no JavaScript, or any file fails. Files arriving while the section is on screen wait until it leaves the screen.
+- **Checks (local):** 47 simulated checks with the real GSAP and script on stub elements (`experiment-04-sonic-waves/scripts/test_theme.mjs`): poses equal to the prototype at 16 scroll positions in both directions, desktop / phone, RTL / LTR; removal, rebuild, failures, Theme Editor. Theme Check 15 before and after, identical.
+- **Known limits:** after adding / showing the block, reload the Theme Editor; on short laptops the heading is under the header at the end; tablet brush length (at least 700px) is new, not part of the previews.
+- **NOT_VERIFIED:** any real browser, Liquid output on the store, Theme Editor, smoothness, tablets and real phones, Lighthouse.
+
 ### S05 Featured Collection — Dev3 (initial plan 2026-11-08; later implemented, see subsections below)
 
 **Figma (read 2026-11-08 with `get_metadata` + `get_design_context`, file `1fqyznLFgS65tTjGvBYPBm`)**
@@ -2714,6 +2729,7 @@ One QA row per S-ID, plus unique product workstream IDs (Main M01–M03, Dev1 P0
 | 2026-12-31 | S10: SNOSHA N2 scroll rotation (Experiment 02, Step 04) added by Dev1 as the opt-in `sn-n2-rotation` block, locked to one product image | User approval; layers re-cut from the live transparent image | New block, script, 4 images; `dev1.css` (append), `index.json` (one block) | Browser QA by the user (Step 05) |
 | 2026-12-31 | S10: N2 rotation slowed down (Experiment 02, Step 05.1): longer scroll range, constant turn speed, longer close-up, softer scrub | User browser feedback: the turn was too fast | `sn-n2-rotation.js` | User visual test |
 | 2026-12-31 | S03: hero slide product assembly (Experiment 03, Step 03) added by Dev1 as the opt-in `sn-hero-assembly` block, locked to one hero photo | User approved both offline previews | New block, script, 22 images; `dev1.css` (append), `index.json` (one block) | Browser QA by the user, then performance comparison |
+| 2026-12-31 | S13: Sonic Sweep scroll motion (Experiment 04, Step 03) added by Dev1 as the opt-in `sn-sonic-sweep` block | User approved Variant A of the offline prototype | New block, script, 2 images; `dev1.css` (append), `index.json` (one block) | Browser QA by the user, then performance comparison |
 
 ## Merge reconciliation note — 2026-11-12 (documentation only)
 
