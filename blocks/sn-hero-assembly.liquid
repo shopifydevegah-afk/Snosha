@@ -1,0 +1,87 @@
+{%- comment -%}
+  Snosha — Home hero product assembly (S03 hero slide, Dev1). Opt-in: place it in the "Product stage" group of the hero
+  slide. Hide or delete the block, or untick "Enable motion", to return to the normal hero.
+  The layers were cut from one photo, so the script runs only while the stage shows that exact photo; otherwise nothing
+  is downloaded and the normal photo stays. A new hero photo needs new layers and a new file name here.
+  The block shows nothing itself. assets/sn-hero-assembly.js follows the native slideshow and reuses
+  sn-motion-runtime.js (GSAP). Styles: assets/dev1.css.
+
+  Notes for assets/sn-hero-assembly.js (kept here so visitors don't download them):
+  - The photo is the hero. Layers replace it only during the entrance and mouse movement, then it shows again.
+  - Downloads never run during the page load. They start right after it when this is the first slide, otherwise with
+    the first slide change.
+  - #open (first slide only): the visible photo fades out, then the products assemble. The native resume() restarts the
+    autoplay interval there, so the slide does not change halfway.
+  - The products are taken apart (#arm) only while the stage is off screen or faded out, so visible products never jump apart.
+    #seen gets the visible share of the stage's width (is this the current slide?) and height (page scroll):
+    half gone = pause; off screen = end; only a strip visible = complete hero, the entrance waits for the next time.
+  - "played" is module state: when the slideshow loops it moves slides in the DOM, which reconnects this element.
+  - MODES: px in a scene (size) that is scaled as one unit onto the photo; photo = its x, y, width there. "mobile" is
+    the stacked layout below 990px, so tablets use it too. steps = piece, start, duration, ease, from, fade, stagger. depth is compensated by scale: no change at rest.
+  - #prepare: one missing, swapped or misshapen layer and nothing is built: the photo stays.
+  - #place assumes object-fit: contain limited by the width, as in dev1.css (.sn-home-hero-stage .image-block__image).
+  - tilt(): x and y are the mouse position, -1 to 1; at most 3 and 5.2 degrees. y lifts the scene so no edge goes lower than in the photo (Trust card below).
+  - #arm ends with progress(1) then progress(0): that applies every start value at once.
+  - #lean(0, 0) = back to neutral, then the photo. pointerdown does it too: a slideshow drag may start.
+{%- endcomment -%}
+{%- if template.name == 'index' -%}
+  {%- comment -%}
+    Layers back to front: file, then x, y, width, height in the 1537 x 1023 photo.
+    The separator between layers must be a visible character: Liquid prints nothing for an "unless" holding only a space.
+  {%- endcomment -%}
+  {%- liquid
+    assign products = 'box|381|120|394|713,case|875|632|602|205,cable|1034|824|283|72,brush|167|59|151|814,head-1|537|620|60|271,head-2|609|620|59|271,head-3|680|620|60|271,head-4|752|620|60|271,head-5|825|620|60|271,head-6|898|619|60|272'
+    assign desktop_layers = 'shadow|-176|-112|1888|1360,' | append: products | split: ','
+    assign mobile_layers = 'shadow|-360|-216|2256|1704,' | append: products | split: ','
+  -%}
+  <sn-hero-assembly
+    hidden
+    data-enabled="{{ block.settings.enable_motion }}"
+    data-photo-file="36ca2f3a97861d7a5e52eaad601f402e982e7c01.png"
+    data-desktop="
+      {%- for layer in desktop_layers -%}
+        {%- assign file = layer | split: '|' | first -%}
+        {{- layer }}|{{ 'sn-hero-desktop-' | append: file | append: '.webp' | asset_url -}}
+        {%- unless forloop.last %},{% endunless -%}
+      {%- endfor -%}
+    "
+    data-mobile="
+      {%- for layer in mobile_layers -%}
+        {%- assign file = layer | split: '|' | first -%}
+        {{- layer }}|{{ 'sn-hero-mobile-' | append: file | append: '.webp' | asset_url -}}
+        {%- unless forloop.last %},{% endunless -%}
+      {%- endfor -%}
+    "
+    data-runtime-url="{{ 'sn-motion-runtime.js' | asset_url }}"
+    data-gsap-url="{{ 'gsap.min.js' | asset_url }}"
+    data-scroll-trigger-url="{{ 'ScrollTrigger.min.js' | asset_url }}"
+    {{ block.shopify_attributes }}
+  ></sn-hero-assembly>
+  {%- if block.settings.enable_motion -%}
+    <script src="{{ 'sn-hero-assembly.js' | asset_url }}" type="module" fetchpriority="low"></script>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Hero assembly",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Snosha. Assembles the products of the home hero slide once per visit to the page, then moves them slightly with the mouse on computers. Place it in the Product stage group. It works only with the current hero photo; with any other photo the normal image stays. Visitors who prefer reduced motion see the normal hero. After adding or showing this block, reload the editor to see the motion."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_motion",
+      "label": "Enable motion",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero assembly"
+    }
+  ]
+}
+{% endschema %}

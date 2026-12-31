@@ -4744,3 +4744,59 @@
 .product-media[data-sn-n2-moving] > .product-media__image {
   opacity: 0;
 }
+
+/* ==========================================================================
+   S03 Hero slide — product assembly (block sn-hero-assembly, Experiment 03) | owner: Dev1
+   The script adds .sn-assembly to the hero's product stage once everything has loaded, and sets [data-sn-assembly]
+   only while layers replace the photo. Without it (block absent, motion off, reduced motion, no JavaScript, other
+   photo, failure) none of this applies. Physical positions: the photo is the same in RTL and LTR.
+   ========================================================================== */
+.sn-assembly {
+  position: absolute;
+  transform-origin: 0 0;
+  pointer-events: none;
+  /* At rest the photo shows and the layers, exactly over it, fade out. Fade this element, never the 3D ones
+     inside: opacity flattens them and the pieces would jump. */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s linear, visibility 0s 0.25s;
+
+  div {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+
+  img {
+    position: absolute;
+    max-width: none;
+  }
+
+  /* The photo has its own shadow: never both */
+  div:first-child > img:first-child {
+    visibility: hidden;
+  }
+}
+
+.sn-home-hero-stage[data-sn-assembly] {
+  .image-block__image {
+    opacity: 0;
+  }
+
+  .sn-assembly {
+    opacity: 1;
+    visibility: visible;
+    transition: none;
+  }
+
+  .sn-assembly div:first-child > img:first-child {
+    visibility: visible;
+  }
+
+  /* The three rings */
+  &::after {
+    scale: var(--sn-ring-scale, 1);
+    opacity: var(--sn-ring-opacity, 1);
+    translate: calc(var(--sn-ring-x, 0) * 1px) 0;
+  }
+}
